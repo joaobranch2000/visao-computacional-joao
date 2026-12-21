@@ -1,0 +1,52 @@
+[project]
+name = "curso-visao-2026"
+version = "0.1.0"
+description = "Curso prático de Visão Computacional com OpenCV e YOLO26 (19 semanas)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ultralytics>=8.4.0",
+    "lap>=0.5.12",
+    "opencv-python-headless>=4.11.0",
+    "numpy>=2.0.0",
+    "pillow>=11.0.0",
+    "matplotlib>=3.9.0",
+    "pandas>=2.2.0",
+    "pyyaml>=6.0",
+    "requests>=2.32.0",
+    "onnx>=1.16.0,<2.0.0",
+    "onnxslim>=0.1.71",
+    "onnxruntime>=1.20.0",
+    "rapidocr>=2.0.0",
+    "streamlit>=1.42.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=6.29.0",
+    "jupyter>=1.1.0",
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/visao_curso"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["visao_curso"]

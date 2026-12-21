@@ -1,0 +1,32 @@
+# Ambientes Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Artefatos pesados de Visão Computacional (NUNCA versionar no GitHub)
+runs/
+datasets/
+dataset_*/
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+*.tar.gz
+
+# Saídas temporárias geradas pelos notebooks
+saidas/
+!.gitkeep
+
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/

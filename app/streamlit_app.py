@@ -17,6 +17,18 @@ st.title("Detector Inteligente com YOLO26")
 st.caption("Projeto de Visão Computacional (Semanas 14–15: ONNX/PT + Módulo Python + Streamlit)")
 
 
+def resolver_modelo_padrao() -> str:
+    candidatos = (
+        Path("yolo26n.pt"),
+        Path("notebooks/yolo26n.pt"),
+        Path("saidas/modelos/yolo26n.pt"),
+    )
+    for caminho in candidatos:
+        if caminho.exists():
+            return str(caminho)
+    return "yolo26n.pt"
+
+
 @st.cache_resource
 def carregar_detector(caminho_modelo: str) -> DetectorYOLO:
     return DetectorYOLO(caminho_modelo)
@@ -24,7 +36,7 @@ def carregar_detector(caminho_modelo: str) -> DetectorYOLO:
 
 with st.sidebar:
     st.header("Configurações do Modelo")
-    caminho_modelo = st.text_input("Modelo (.pt ou .onnx)", value="yolo26n.pt")
+    caminho_modelo = st.text_input("Modelo (.pt ou .onnx)", value=resolver_modelo_padrao())
     conf = st.slider("Confiança mínima", min_value=0.10, max_value=0.95, value=0.40, step=0.05)
     classes_texto = st.text_input("Filtrar classes (opcional, separadas por vírgula)", value="")
     limite_alerta = st.number_input("Alerta se total de objetos >=", min_value=1, value=3)
@@ -44,6 +56,9 @@ with aba_img:
     if arquivo_img is not None:
         bytes_img = np.frombuffer(arquivo_img.read(), dtype=np.uint8)
         img_bgr = cv2.imdecode(bytes_img, cv2.IMREAD_COLOR)
+        if img_bgr is None:
+            st.error("Não foi possível decodificar a imagem enviada.")
+            st.stop()
 
         deteccoes = detector.detectar(img_bgr, conf=conf, classes_alvo=classes_alvo)
         img_anotada = desenhar_deteccoes(img_bgr, deteccoes)
@@ -52,12 +67,12 @@ with aba_img:
         col1.image(
             cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB),
             caption="Entrada",
-            use_container_width=True,
+            width="stretch",
         )
         col2.image(
             cv2.cvtColor(img_anotada, cv2.COLOR_BGR2RGB),
             caption=f"Detecções ({len(deteccoes)})",
-            use_container_width=True,
+            width="stretch",
         )
 
         contagem = Counter(d.classe_nome for d in deteccoes)
@@ -74,6 +89,9 @@ with aba_vid:
 
         caminho_out = caminho_in.with_name(f"{caminho_in.stem}_anotado.mp4")
         cap = cv2.VideoCapture(str(caminho_in))
+        if not cap.isOpened():
+            st.error("Não foi possível abrir o arquivo de vídeo enviado.")
+            st.stop()
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
         largura = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         altura = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))

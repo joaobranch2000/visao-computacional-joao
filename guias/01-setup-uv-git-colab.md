@@ -2,6 +2,9 @@
 
 Este guia substitui a criação de múltiplos ambientes por aula. Você configurará **um único ambiente** para todas as 19 semanas.
 
+> **Usa Windows ou ainda não configurou WSL 2, Ubuntu, Git e GitHub?**
+> Siga primeiro o [Guia 00 — Pré-requisitos: Windows, WSL 2 (`C:` vs `D:`), Ubuntu, Git e GitHub](00-prerequisitos-windows-wsl2-git.md) antes de rodar os comandos abaixo.
+
 ---
 
 ## 1. Instalando o `uv`
@@ -26,10 +29,10 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 ## 2. Criando o Ambiente Único do Curso
 
-Entre na pasta `curso-visao-2026/` e sincronize o projeto:
+Entre na pasta do repositório que você clonou a partir do template (ex.: `~/projetos/visao-computacional-seu-nome/` ou `curso-visao-2026/`) e sincronize o projeto:
 
 ```bash
-cd curso-visao-2026
+cd ~/projetos/<nome-do-seu-repositorio>
 uv sync
 ```
 
@@ -60,15 +63,17 @@ No VS Code:
 
 Regras de ouro para nunca estragar seu repositório no GitHub:
 
-1. **Nunca suba arquivos pesados:** pesos `.pt`/`.onnx`, vídeos `.mp4` e pastas `datasets/` ou `runs/` devem ficar no `.gitignore`.
-2. **Fluxo diário individual ou em dupla:**
+1. **Respeite o `.gitignore` (nunca suba arquivos pesados):** nunca use `git add -f` nem envie `.venv/`, pesos `.pt`/`.onnx`, vídeos `.mp4`, ou pastas `datasets/`, `runs/` e `saidas/`.
+2. **Sempre confira `git status` antes de `git add`:** envie apenas código e entregas leves (`.ipynb`, `.py`, `.md`, `pyproject.toml`).
+3. **Execute e salve o notebook antes do push:** para que gráficos e saídas apareçam corretamente no GitHub, execute todas as células e salve (`Ctrl+S`) antes de enviar.
+4. **Fluxo diário no seu repositório (criado via *Use this template*):**
    ```bash
    git status
    git add notebooks/ src/ README.md
    git commit -m "feat: implementa contagem por tracking na semana 7"
    git push origin main
    ```
-3. **Autenticação recomendada:** use **GitHub CLI (`gh auth login`)** ou chave SSH no WSL2/Linux em vez de copiar tokens clássicos a cada push.
+5. **Autenticação recomendada:** use **GitHub CLI (`gh auth login`)** ou chave SSH no WSL 2/Linux em vez de copiar tokens clássicos a cada push.
 
 ---
 
@@ -78,6 +83,6 @@ Se o seu computador não tiver placa de vídeo NVIDIA dedicada, o treinamento cu
 
 1. Acesse [https://colab.research.google.com/](https://colab.research.google.com/).
 2. Menu **Ambiente de execução → Alterar tipo de ambiente de execução → T4 GPU**.
-3. Envie o notebook (`10_treinamento_customizado_yolo_gpu.ipynb` ou `11_...`).
+3. Envie o notebook (`notebooks/10_treinamento_customizado_yolo_gpu.ipynb`).
 4. Na primeira célula de setup do notebook, descomente e rode `!pip install -q ultralytics`.
 5. Ao final do treino, baixe apenas `best.pt`, `results.csv` e os gráficos para continuar localmente nas Semanas 13–15.

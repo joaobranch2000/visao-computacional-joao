@@ -7,7 +7,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from visao_curso.detector import Deteccao, DetectorYOLO, desenhar_deteccoes
+from visao_curso.detector import (
+    Deteccao,
+    DetectorYOLO,
+    desenhar_deteccoes,
+    selecionar_dispositivo,
+)
 
 
 class _FakeTensor:
@@ -90,3 +95,33 @@ def test_desenhar_deteccoes_nao_altera_imagem_original() -> None:
     assert anotada.shape == img.shape
     assert np.all(img == 0)
     assert np.any(anotada > 0)
+
+
+def test_selecionar_dispositivo_faz_fallback_para_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    import torch
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(
+        torch,
+        "zeros",
+        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("no kernel image")),
+    )
+
+    assert selecionar_dispositivo("yolo26n.pt") == "cpu"
+
+
+def test_detectar_repassa_device_configurado() -> None:
+    chamadas: list[dict[str, object]] = []
+
+    class _RecordingModel(_FakeModel):
+        def predict(self, img: np.ndarray, **kwargs):
+            chamadas.append(kwargs)
+            return super().predict(img, conf=float(kwargs["conf"]), verbose=bool(kwargs["verbose"]))
+
+    det = DetectorYOLO.__new__(DetectorYOLO)
+    det.model = _RecordingModel()
+    det.device = "cpu"
+
+    det.detectar(np.zeros((100, 100, 3), dtype=np.uint8), conf=0.4)
+
+    assert chamadas == [{"conf": 0.4, "verbose": False, "device": "cpu"}]

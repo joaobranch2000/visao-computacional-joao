@@ -26,7 +26,7 @@ O projeto final deve resolver um **problema prático realista** usando Visão Co
 ### Semana 16 — Etapa 1: MVP & Auditoria Técnica
 * **O que apresentar (5–8 min por equipe):**
   1. Problema e dataset auditado (distribuição de classes, estratégia anti-leakage).
-  2. Primeiros resultados de treino (`results.png`) e validação preliminar em `test`.
+  2. Primeiros resultados de treino (`results.svg`/`results.png`) e validação preliminar em `test`.
   3. Protótipo da regra de negócio funcionando em notebook/vídeo.
 * **Objetivo:** Receber feedback orientador antes da banca final para corrigir falhas de dados ou escopo.
 

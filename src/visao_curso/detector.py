@@ -8,7 +8,24 @@ from typing import Iterable
 
 import cv2
 import numpy as np
+import onnxruntime as ort
+import torch
 from ultralytics import YOLO
+
+
+def selecionar_dispositivo(caminho_modelo: str | Path | None = None) -> str | int:
+    """Retorna 0 se houver GPU CUDA compatível com o runtime atual; caso contrário 'cpu'."""
+    if caminho_modelo is not None and Path(caminho_modelo).suffix.lower() == ".onnx":
+        if "CUDAExecutionProvider" not in ort.get_available_providers():
+            return "cpu"
+
+    if not torch.cuda.is_available():
+        return "cpu"
+    try:
+        _ = (torch.zeros(1, device="cuda") + 1).item()
+        return 0
+    except Exception:
+        return "cpu"
 
 
 @dataclass(frozen=True)
@@ -37,8 +54,16 @@ class Deteccao:
 class DetectorYOLO:
     """Wrapper enxuto para inferência com modelos .pt ou .onnx via Ultralytics."""
 
-    def __init__(self, caminho_modelo: str | Path, task: str = "detect") -> None:
+    def __init__(
+        self,
+        caminho_modelo: str | Path,
+        task: str = "detect",
+        device: str | int | None = None,
+    ) -> None:
         self.caminho_modelo = Path(caminho_modelo)
+        self.device: str | int | None = (
+            selecionar_dispositivo(self.caminho_modelo) if device is None else device
+        )
         self.model = YOLO(str(self.caminho_modelo), task=task)
 
     def detectar(
@@ -54,7 +79,11 @@ class DetectorYOLO:
             raise ValueError("O limiar de confiança 'conf' deve estar entre 0.0 e 1.0.")
 
         filtro = {c.lower() for c in classes_alvo} if classes_alvo is not None else None
-        resultados = self.model.predict(imagem_bgr, conf=conf, verbose=False)
+        predict_kwargs: dict[str, object] = {"conf": conf, "verbose": False}
+        device = getattr(self, "device", None)
+        if device is not None:
+            predict_kwargs["device"] = device
+        resultados = self.model.predict(imagem_bgr, **predict_kwargs)
         if not resultados:
             return []
 

@@ -11,23 +11,27 @@ Material oficial da disciplina de **Visão Computacional**, estruturado do zero 
 
 Veja o mapa completo em [guias/00-cronograma-19-semanas.md](guias/00-cronograma-19-semanas.md).
 
-## Setup Rápido (1 Ambiente Único com `uv`)
+## Pré-requisitos e Setup Rápido (1 Ambiente Único com `uv`)
 
-Diferente de abordagens antigas que criavam um ambiente separado por aula, todo o curso compartilha **um único ambiente virtual** na raiz deste diretório:
+Antes de começar, siga estes passos para preparar sua máquina e criar sua cópia do repositório:
+
+1. **Windows (WSL 2 + Ubuntu), Git e conta no GitHub:** se ainda não tem o ambiente preparado (ou precisa verificar espaço entre `C:` e `D:`), siga o guia completo em [guias/00-prerequisitos-windows-wsl2-git.md](guias/00-prerequisitos-windows-wsl2-git.md).
+2. **Crie seu repositório pelo Template:** no GitHub, clique em **Use this template → Create a new repository**, clone o **seu** repositório dentro do diretório Linux (`~/projetos/...`) e entre na pasta criada.
+3. **Instale o `uv` e sincronize o ambiente único** (todo o curso compartilha **um único ambiente virtual** na raiz do repositório):
 
 ```bash
 # 1. Instalar o uv (Linux/macOS/WSL2)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 2. Entrar na pasta do curso e sincronizar dependências
-cd curso-visao-2026
+# 2. Entrar na pasta do seu repositório clonado e sincronizar dependências
+cd <nome-do-seu-repositorio>
 uv sync
 
 # 3. Registrar o kernel no Jupyter/VS Code (uma única vez)
 uv run python -m ipykernel install --user --name visao-2026 --display-name "Visão 2026 (uv)"
 ```
 
-> Não tem GPU NVIDIA e quer treinar rápido nas Semanas 10–12? Os notebooks de treinamento possuem célula pronta de compatibilidade com **Google Colab (GPU T4)**. Veja detalhes em [guias/01-setup-uv-git-colab.md](guias/01-setup-uv-git-colab.md).
+> Não tem GPU NVIDIA e quer treinar rápido nas Semanas 10–12? Os notebooks de treinamento possuem célula pronta de compatibilidade com **Google Colab (GPU T4)**. Veja detalhes e opção CPU-only em [guias/01-setup-uv-git-colab.md](guias/01-setup-uv-git-colab.md).
 
 ## Organização do Repositório
 

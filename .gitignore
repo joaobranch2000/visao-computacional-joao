@@ -15,6 +15,7 @@ dataset_*/
 *.pt
 *.onnx
 *.engine
+mobileclip*.ts
 *.mp4
 *.avi
 *.mov
@@ -26,7 +27,12 @@ dataset_*/
 saidas/
 !.gitkeep
 
+# Anotações privadas do professor (NUNCA enviar ao GitHub)
+docs-prof/
+
 # Sistema e IDE
 .DS_Store
 Thumbs.db
 .vscode/
+
+
